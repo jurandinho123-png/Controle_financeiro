@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#172c49">
+<title>Meu Controle Financeiro</title>
+<style>
+:root{--navy:#172c49;--blue:#25466f;--bg:#f3f6fa;--card:#fff;--text:#172235;--muted:#718096;--green:#16834a;--red:#c43d4b;--line:#e5eaf0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--text);padding-bottom:28px}
+header{background:var(--navy);color:white;padding:22px 18px 24px;border-radius:0 0 24px 24px}
+.top-bar{display:flex;justify-content:space-between;align-items:center}
+.brand{display:flex;align-items:center;gap:11px;font-weight:750;font-size:19px}.logo{background:#ffffff20;border-radius:12px;padding:9px;font-size:22px}
+.sub{font-size:11px;letter-spacing:1.2px;color:#c9d5e4;margin-top:3px}
+.period-badge{background:#ffffff22;border:1px solid #ffffff33;padding:6px 11px;border-radius:20px;font-size:12px;font-weight:650;cursor:pointer}
+.eyebrow{font-size:11px;letter-spacing:1px;color:#c9d5e4;margin-top:24px}.balance{font-size:32px;font-weight:800;margin:4px 0 17px}
+.summary{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sum{background:#ffffff17;border-radius:13px;padding:12px}.sum small{display:block;color:#d0dbea}.sum strong{display:block;font-size:18px;margin-top:4px}
+main{max-width:620px;margin:auto;padding:16px}.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:16px}.tab{border:1px solid var(--line);background:white;color:#526174;padding:11px 5px;border-radius:11px;font-weight:650;cursor:pointer}.tab.active{background:var(--navy);color:white;border-color:var(--navy)}
+.panel{background:var(--card);border-radius:17px;padding:17px;margin-bottom:14px;box-shadow:0 3px 14px #172c490a}.panel h2{font-size:18px;margin:0 0 14px}
+label{display:block;font-size:13px;font-weight:650;margin:13px 0 6px}input,select{width:100%;padding:13px;border:1px solid #d9e1ea;border-radius:11px;font:inherit;background:#fff;color:var(--text);outline:none}input:focus,select:focus{border-color:#5279a8}
+button.primary{border:0;background:var(--navy);color:white;border-radius:11px;padding:13px 15px;font:inherit;font-weight:700;width:100%;margin-top:14px;cursor:pointer}
+button.secondary{border:1px solid var(--line);background:#f4f7fa;color:var(--text);border-radius:11px;padding:11px 15px;font:inherit;font-weight:650;width:100%;margin-top:8px;cursor:pointer}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px}.metric{background:#f4f7fa;padding:13px;border-radius:12px}.metric small{color:var(--muted)}.metric strong{display:block;margin-top:5px;font-size:18px}
+.progress{height:9px;background:#e8edf2;border-radius:20px;overflow:hidden;margin:12px 0 5px}.bar{height:100%;background:var(--green);width:0}
+.entry{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.entry:last-child{border:0}.entry small{display:block;color:var(--muted);margin-top:3px}.amount{font-weight:750;white-space:nowrap}.in{color:var(--green)}.out{color:var(--red)}.delete{border:0;background:none;color:var(--red);font-size:12px;padding:5px;cursor:pointer}
+.grid-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.year-btn,.month-btn{border:1px solid var(--line);background:#f4f7fa;color:var(--text);padding:10px 6px;border-radius:10px;font-weight:600;cursor:pointer}
+.year-btn.active,.month-btn.active{background:var(--navy);color:white;border-color:var(--navy)}
+.empty{text-align:center;color:var(--muted);padding:22px 5px}.hidden{display:none!important}.note{font-size:12px;color:var(--muted);line-height:1.5;text-align:center;margin:16px 4px}
+/* Modal de captura rápida (notificação do banco) */
+.modal-backdrop{position:fixed;inset:0;background:rgba(15,25,40,.65);display:flex;align-items:flex-end;justify-content:center;padding:14px;z-index:999}
+.modal-card{background:#fff;width:100%;max-width:520px;border-radius:20px;padding:20px;box-shadow:0 12px 35px rgba(0,0,0,.25);animation:slideUp .2s ease-out}
+@keyframes slideUp{from{transform:translateY(24px);opacity:0}to{transform:translateY(0);opacity:1}}
+.badge-type{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:750;margin-bottom:8px}
+.badge-in{background:#dcfce7;color:var(--green)}
+.badge-out{background:#fee2e2;color:var(--red)}
+.cat-chips{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}
+.chip-btn{border:1px solid var(--line);background:#f8fafc;color:var(--text);padding:11px 10px;border-radius:11px;font:inherit;font-size:14px;font-weight:650;cursor:pointer;text-align:left;transition:.15s}
+.chip-btn:hover,.chip-btn:active{background:var(--navy);color:#fff;border-color:var(--navy)}
+@media(min-width:600px){header{border-radius:0 0 28px 28px}main{padding-top:22px}.modal-backdrop{align-items:center}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top-bar">
+  <div class="brand"><span class="logo">▣</span><div>Meu Controle<div class="sub">FINANÇAS PESSOAIS</div></div></div>
+  <div class="period-badge" id="activePeriodBadge" onclick="showTab('years')">Dezembro/2026</div>
+ </div>
+ <div class="eyebrow">SALDO DISPONÍVEL (<span id="periodLabelHeader">DEZEMBRO/2026</span>)</div><div class="balance" id="balance">R$ 0,00</div>
+ <div class="summary"><div class="sum"><small>Entradas</small><strong id="incomeTotal">R$ 0,00</strong></div><div class="sum"><small>Despesas</small><strong id="expenseTotal">R$ 0,00</strong></div></div>
+</header>
+<main>
+ <nav class="tabs">
+  <button class="tab active" data-tab="home">Início</button><button class="tab" data-tab="entries">Lançamentos</button><button class="tab" data-tab="income">Minha renda</button><button class="tab" data-tab="years">Anos</button>
+ </nav>
+ <section id="home">
+  <div class="panel"><h2>Resumo de <span id="homePeriodTitle">Dezembro/2026</span></h2><div class="metrics"><div class="metric"><small>Renda total</small><strong id="homeIncome">R$ 0,00</strong></div><div class="metric"><small>Total gasto</small><strong id="homeExpense">R$ 0,00</strong></div></div><div class="progress"><div class="bar" id="bar"></div></div><small id="usage" style="color:#718096">Cadastre sua renda e seus gastos para acompanhar.</small></div>
+  <div class="panel"><h2>Últimos lançamentos</h2><div id="recent" class="empty">Seus lançamentos aparecerão aqui.</div></div>
+  <button class="primary" onclick="showTab('entries')">＋ Adicionar lançamento</button>
+ </section>
+ <section id="entries" class="hidden">
+  <div class="panel"><h2>Novo lançamento (<span id="entryPeriodTitle">Dezembro/2026</span>)</h2>
+   <label for="kind">Tipo</label><select id="kind"><option value="Despesa">Despesa</option><option value="Entrada">Entrada</option></select>
+   <label for="desc">Descrição</label><input id="desc" placeholder="Ex.: mercado, aluguel, salário, vale, taxa">
+   <label for="value">Valor (R$)</label><input id="value" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0,00">
+   <label for="category">Categoria</label><select id="category"></select>
+   <button class="primary" id="add">Salvar lançamento</button>
+  </div>
+  <div class="panel"><h2>Histórico do mês</h2><div id="history" class="empty">Nenhum lançamento cadastrado neste mês.</div></div>
+ </section>
+ <section id="income" class="hidden">
+  <div class="panel"><h2>Renda fixa de <span id="incomePeriodTitle">Dezembro/2026</span></h2><label for="salary">Salário fixo mensal (R$)</label><input id="salary" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00"><label for="extra">Renda extra fixa mensal (R$)</label><input id="extra" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00"><button class="primary" id="saveIncome">Salvar renda</button></div>
+ </section>
+ <section id="years" class="hidden">
+  <div class="panel">
+   <h2>Selecione o ano</h2>
+   <div id="yearList" class="grid-btns"></div>
+  </div>
+  <div class="panel">
+   <h2>Meses de <span id="selectedYearTitle">2026</span></h2>
+   <div id="monthList" class="grid-btns"></div>
+   <small id="selectedMonth" style="color:var(--muted)">Selecione um mês para abrir seus lançamentos.</small>
+  </div>
+ </section>
+ <p class="note">Seus dados ficam salvos neste aparelho separados por mês e ano.</p>
+</main>
+
+<!-- Modal rápido disparado por notificação/automação (Entradas e Despesas) -->
+<div id="quickModal" class="modal-backdrop hidden">
+ <div class="modal-card">
+  <span id="qmBadge" class="badge-type badge-out">Nova Despesa Detectada</span>
+  <h2 id="qmTitle" style="margin:0 0 4px;font-size:20px">Do que se trata essa movimentação?</h2>
+  <p id="qmInfo" style="margin:0 0 12px;color:var(--muted);font-size:14px"></p>
+  <label for="qmDesc" style="margin-top:6px">Descrição (pode editar se quiser)</label>
+  <input id="qmDesc" placeholder="Ex.: Mercado, Salário, Taxa de entrega, Vale">
+  <label for="qmValue">Valor (R$)</label>
+  <input id="qmValue" type="number" min="0.01" step="0.01" inputmode="decimal">
+  <label>Toque na categoria para lançar agora:</label>
+  <div id="qmCategories" class="cat-chips"></div>
+  <button class="secondary" id="qmCancel">Ignorar</button>
+ </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id), money=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const monthNames=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+
+const EXPENSE_CATEGORIES=['Alimentação','Compras','Transporte','Moradia','Contas','Saúde','Lazer','Educação','Outros'];
+const INCOME_CATEGORIES=['Salário','Taxas / Corridas','Vale / Benefício','Pix Recebido','Renda Extra','Reembolso','Outros'];
+
+const now=new Date();
+let selectedYear=Math.max(2026, now.getFullYear());
+let selectedMonth=now.getMonth();
+
+let store={periods:{}};
+try{
+ const raw=JSON.parse(localStorage.getItem('meuControleFinanceiro')||'{}');
+ if(raw.periods){
+  store=raw;
+ } else if(raw.items || raw.salary || raw.extra){
+  const k=`${selectedYear}-${selectedMonth}`;
+  store.periods[k]={salary:Number(raw.salary||0),extra:Number(raw.extra||0),items:Array.isArray(raw.items)?raw.items:[]};
+ }
+}catch(e){}
+
+function periodKey(){return `${selectedYear}-${selectedMonth}`}
+function periodLabel(){return `${monthNames[selectedMonth]}/${selectedYear}`}
+function currentData(){
+ const k=periodKey();
+ if(!store.periods[k]) store.periods[k]={salary:0,extra:0,items:[]};
+ return store.periods[k];
+}
+
+function updateCategorySelect(){
+ const kind=$('kind').value;
+ const list=kind==='Entrada'?INCOME_CATEGORIES:EXPENSE_CATEGORIES;
+ $('category').innerHTML=list.map(c=>`<option value="${c}">${c}</option>`).join('');
+}
+
+function save(){localStorage.setItem('meuControleFinanceiro',JSON.stringify(store));render()}
+
+function totals(){
+ const d=currentData();
+ let extraIn=d.items.filter(x=>x.kind==='Entrada').reduce((s,x)=>s+x.value,0);
+ let out=d.items.filter(x=>x.kind==='Despesa').reduce((s,x)=>s+x.value,0);
+ const inc=Number(d.salary||0)+Number(d.extra||0)+extraIn;
+ return {inc,out,balance:inc-out};
+}
+
+function render(){
+ const d=currentData();
+ const lbl=periodLabel();
+ $('activePeriodBadge').textContent=lbl;
+ $('periodLabelHeader').textContent=lbl.toUpperCase();
+ $('homePeriodTitle').textContent=lbl;
+ $('entryPeriodTitle').textContent=lbl;
+ $('incomePeriodTitle').textContent=lbl;
+
+ let t=totals();
+ $('balance').textContent=money(t.balance);
+ $('incomeTotal').textContent=money(t.inc);
+ $('expenseTotal').textContent=money(t.out);
+ $('homeIncome').textContent=money(t.inc);
+ $('homeExpense').textContent=money(t.out);
+ $('bar').style.width=(t.inc>0?Math.min(100,t.out/t.inc*100):0)+'%';
+ $('usage').textContent=t.inc>0?(t.out/t.inc*100).toFixed(1).replace('.',',')+'% da renda utilizada':'Cadastre sua renda e seus gastos para acompanhar.';
+ $('salary').value=d.salary||'';
+ $('extra').value=d.extra||'';
+
+ const row=x=>`<div class="entry"><div><b>${escapeHtml(x.desc)}</b><small>${escapeHtml(x.category)} · ${x.kind}</small></div><div style="text-align:right"><div class="amount ${x.kind==='Entrada'?'in':'out'}">${x.kind==='Entrada'?'+':'−'} ${money(x.value)}</div></div></div>`;
+ $('recent').innerHTML=d.items.length?d.items.slice().reverse().slice(0,5).map(row).join(''):`<div class="empty">Nenhum lançamento em ${lbl}.</div>`;
+ $('history').innerHTML=d.items.length?d.items.slice().reverse().map((x,i)=>`<div class="entry"><div><b>${escapeHtml(x.desc)}</b><small>${escapeHtml(x.category)} · ${x.kind}</small></div><div style="text-align:right"><div class="amount ${x.kind==='Entrada'?'in':'out'}">${x.kind==='Entrada'?'+':'−'} ${money(x.value)}</div><button class="delete" data-delete="${d.items.length-1-i}">Excluir</button></div></div>`).join(''):`<div class="empty">Nenhum lançamento cadastrado em ${lbl}.</div>`;
+}
+
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showTab(tab){['home','entries','income','years'].forEach(x=>$(x).classList.toggle('hidden',x!==tab));document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));if(tab==='years')renderYears()}
+
+function renderYears(){
+ const currentYear=new Date().getFullYear();
+ const lastYear=Math.max(2035,currentYear+10);
+ $('yearList').innerHTML=Array.from({length:lastYear-2026+1},(_,i)=>2026+i).map(y=>`<button class="year-btn ${y===selectedYear?'active':''}" data-year="${y}">${y}</button>`).join('');
+ $('selectedYearTitle').textContent=selectedYear;
+ $('monthList').innerHTML=monthNames.map((m,i)=>`<button class="month-btn ${i===selectedMonth?'active':''}" data-month="${i}">${m}</button>`).join('');
+ $('selectedMonth').textContent=selectedMonth===null?'Selecione um mês para continuar.':`Visualizando: ${monthNames[selectedMonth]} de ${selectedYear}.`;
+}
+
+$('yearList').addEventListener('click',e=>{
+ const b=e.target.closest('[data-year]');
+ if(b){
+  selectedYear=Number(b.dataset.year);
+  if(selectedMonth===null) selectedMonth=0;
+  renderYears();
+  render();
+ }
+});
+
+$('monthList').addEventListener('click',e=>{
+ const b=e.target.closest('[data-month]');
+ if(b){
+  selectedMonth=Number(b.dataset.month);
+  renderYears();
+  render();
+  showTab('home');
+ }
+});
+
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+$('kind').addEventListener('change',updateCategorySelect);
+
+$('add').addEventListener('click',()=>{
+ let desc=$('desc').value.trim(),value=Number($('value').value);
+ if(!desc||!Number.isFinite(value)||value<=0){alert('Informe uma descrição e um valor válido.');return}
+ currentData().items.push({desc,value,kind:$('kind').value,category:$('category').value});
+ $('desc').value='';$('value').value='';
+ save();
+});
+
+$('saveIncome').addEventListener('click',()=>{
+ const d=currentData();
+ d.salary=Math.max(0,Number($('salary').value)||0);
+ d.extra=Math.max(0,Number($('extra').value)||0);
+ save();
+ alert(`Renda de ${periodLabel()} salva!`);
+});
+
+$('history').addEventListener('click',e=>{
+ let b=e.target.closest('[data-delete]');
+ if(b){
+  currentData().items.splice(Number(b.dataset.delete),1);
+  save();
+ }
+});
+
+// Leitura automática de parâmetros vindos da notificação/automação (MacroDroid / Tasker / Atalhos)
+let pendingKind='Despesa';
+function parseMoneyParam(raw){
+ if(!raw) return NaN;
+ const cleaned=String(raw).replace(/[^\d,.-]/g,'').replace(/\.(?=\d{3})/g,'').replace(',','.');
+ return Number(cleaned);
+}
+
+function checkIncomingNotification(){
+ const params=new URLSearchParams(window.location.search);
+ const rawVal=params.get('valor')||params.get('value')||params.get('v');
+ const rawDesc=params.get('desc')||params.get('descricao')||params.get('d')||'';
+ const rawTipo=(params.get('tipo')||params.get('type')||params.get('t')||'').toLowerCase();
+ const rawCat=params.get('cat')||params.get('categoria')||'';
+
+ const val=parseMoneyParam(rawVal);
+ if(!Number.isFinite(val) || val<=0) return;
+
+ const isIncome=['entrada','in','recebido','pix_recebido','credito','salário','salario'].includes(rawTipo);
+ pendingKind=isIncome?'Entrada':'Despesa';
+
+ // Garante que vai lançar no mês e ano atual da movimentação
+ selectedYear=Math.max(2026, now.getFullYear());
+ selectedMonth=now.getMonth();
+ render();
+
+ // Se a automação já mandou a categoria pronta, salva direto sem nem precisar abrir o modal
+ if(rawCat){
+  currentData().items.push({
+   desc:rawDesc.trim()||(isIncome?'Entrada recebida':'Compra no cartão/Pix'),
+   value:val,
+   kind:pendingKind,
+   category:rawCat.trim()
+  });
+  save();
+  window.history.replaceState({},document.title,window.location.pathname);
+  return;
+ }
+
+ // Caso contrário, abre o modal rápido perguntando do que se trata
+ const badge=$('qmBadge');
+ badge.textContent=isIncome?'Nova Entrada Detectada':'Nova Despesa Detectada';
+ badge.className='badge-type '+(isIncome?'badge-in':'badge-out');
+ $('qmTitle').textContent=isIncome?'Do que se trata essa entrada?':'Do que se trata essa compra?';
+ $('qmInfo').textContent=`Valor identificado: ${money(val)} · Será salvo em ${periodLabel()}`;
+ $('qmDesc').value=rawDesc.trim()||(isIncome?'Recebimento':'Compra');
+ $('qmValue').value=val.toFixed(2);
+
+ const cats=isIncome?INCOME_CATEGORIES:EXPENSE_CATEGORIES;
+ $('qmCategories').innerHTML=cats.map(c=>`<button type="button" class="chip-btn" data-qcat="${c}">${c}</button>`).join('');
+ $('quickModal').classList.remove('hidden');
+}
+
+$('qmCategories').addEventListener('click',e=>{
+ const btn=e.target.closest('[data-qcat]');
+ if(!btn) return;
+ const cat=btn.dataset.qcat;
+ const val=Number($('qmValue').value);
+ const desc=$('qmDesc').value.trim()||cat;
+ if(!Number.isFinite(val)||val<=0){alert('Valor inválido.');return}
+
+ currentData().items.push({desc,value:val,kind:pendingKind,category:cat});
+ save();
+ $('quickModal').classList.add('hidden');
+ window.history.replaceState({},document.title,window.location.pathname);
+});
+
+$('qmCancel').addEventListener('click',()=>{
+ $('quickModal').classList.add('hidden');
+ window.history.replaceState({},document.title,window.location.pathname);
+});
+
+updateCategorySelect();
+render();
+checkIncomingNotification();
+</script>
+</body></html>
